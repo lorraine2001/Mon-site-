@@ -3,448 +3,534 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARGENTIK TRAVEL</title>
+  <title>Argentik Travel · Carnets de voyage sur pellicule</title>
+  <meta name="description" content="Carnets de voyage photographiés à l'argentique, Canon T70, pellicule 35mm.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,300;0,400;0,600;1,300&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&family=Courier+Prime&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --white: #f5f0e8;
-      --off-white: #ede6d6;
-      --light-gray: #e0d8c8;
-      --mid-gray: #999990;
-      --dark-gray: #444440;
-      --black: #111110;
-      --accent: #e8650a;
-      --header-h: 85px;
+      --bg: #12110f;
+      --bg-2: #1b1a17;
+      --paper: #ece4d4;
+      --muted: #8f877a;
+      --line: rgba(236, 228, 212, 0.12);
+      --accent: #e8743a;
+      --serif: 'Instrument Serif', 'Times New Roman', serif;
+      --mono: 'DM Mono', 'Courier New', monospace;
+      --header-h: 72px;
+      --wrap: 1280px;
+      --gap: 14px;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
 
     body {
-      background: var(--white);
-      color: var(--black);
-      font-family: 'Courier Prime', monospace;
-      font-size: 16px;
+      background: var(--bg);
+      color: var(--paper);
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 15px;
       line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grain de pellicule très léger sur toute la page */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    .mono-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
     /* ─── HEADER ─── */
-    header {
+    .site-header {
       position: fixed;
       top: 0; left: 0; right: 0;
       height: var(--header-h);
-      background: var(--white);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 40px;
-      z-index: 100;
-      border-bottom: 1px solid var(--light-gray);
-    }
-
-    .header-title h1 {
-      font-family: 'Courier Prime', monospace;
-      font-size: 1.3rem;
-      letter-spacing: 0.2em;
-      color: var(--accent);
-      text-transform: uppercase;
-      font-weight: 400;
-    }
-
-    .subtitle {
-      font-family: 'Courier Prime', monospace;
-      font-style: italic;
-      font-size: 0.85rem;
-      color: var(--mid-gray);
-      letter-spacing: 0.05em;
-      margin-top: 1px;
-    }
-
-    /* ─── NAVBAR ─── */
-    .navbar {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
-    .navbar ul { list-style: none; display: flex; gap: 2px; align-items: center; }
-
-    .navbar a {
-      font-family: 'Courier Prime', monospace;
-      font-size: 0.82rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--dark-gray);
-      text-decoration: none;
-      padding: 8px 10px;
-      transition: color 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-
-    .navbar a:hover { color: var(--accent); }
-
-    .navbar .has-submenu { position: relative; }
-
-    .navbar .sub-menu {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      background: var(--white);
-      border: 1px solid var(--light-gray);
-      min-width: 170px;
       z-index: 200;
-      padding: 8px 0;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      transition: background 0.4s ease, border-color 0.4s ease;
+      border-bottom: 1px solid transparent;
     }
-
-    .navbar .sub-menu.show { display: block; }
-
-    .navbar .sub-menu li a {
-      display: block;
-      padding: 10px 22px;
-      font-size: 0.9rem;
-      color: var(--dark-gray);
-      border: none;
-      letter-spacing: 0.08em;
+    .site-header.solid {
+      background: rgba(18, 17, 15, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom-color: var(--line);
     }
-
-    .navbar .sub-menu li a:hover { color: var(--accent); }
-
-    .arrow {
-      display: inline-block;
-      width: 5px; height: 5px;
-      border-right: 1px solid var(--mid-gray);
-      border-bottom: 1px solid var(--mid-gray);
-      transform: rotate(45deg);
-      margin-bottom: 2px;
+    .brand { display: flex; align-items: baseline; gap: 14px; }
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      line-height: 1;
+      letter-spacing: 0.01em;
     }
+    .brand-name em { color: var(--accent); }
+    .brand-sub { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
 
-    /* ─── HAMBURGER ─── */
-    .hamburger {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-      cursor: pointer;
-      padding: 4px;
-    }
-    .hamburger span {
-      display: block;
-      width: 22px; height: 1.5px;
-      background: var(--black);
-      transition: all 0.2s;
-    }
-
-    /* ─── SIDEBAR ─── */
-    .sidebar {
-      display: none;
-      position: fixed;
-      top: 0; left: 0;
-      width: 260px; height: 100vh;
-      background: var(--white);
-      border-right: 1px solid var(--light-gray);
-      z-index: 300;
-      padding: 80px 0 32px;
-      overflow-y: auto;
-      transform: translateX(-100%);
-      transition: transform 0.3s ease;
-    }
-    .sidebar.show { transform: translateX(0); }
-    .sidebar ul { list-style: none; }
-    .sidebar > ul > li { border-bottom: 1px solid var(--light-gray); }
-    .sidebar a {
-      display: block;
-      font-family: 'Courier Prime', monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.15em;
+    .header-nav { display: flex; align-items: center; gap: 32px; }
+    .header-nav a, .menu-toggle {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--dark-gray);
-      text-decoration: none;
-      padding: 14px 28px;
       transition: color 0.2s;
     }
-    .sidebar a:hover { color: var(--accent); }
-    .sidebar .sub-menu { display: none; background: var(--off-white); }
-    .sidebar .sub-menu.show { display: block; }
-    .sidebar .sub-menu a { padding-left: 44px; font-size: 0.62rem; }
+    .header-nav a:hover, .menu-toggle:hover { color: var(--accent); }
+    .menu-toggle { display: flex; align-items: center; gap: 10px; }
+    .menu-toggle .bars { display: inline-flex; flex-direction: column; gap: 4px; }
+    .menu-toggle .bars span { width: 18px; height: 1px; background: currentColor; transition: transform 0.3s; }
+    body.menu-open .menu-toggle .bars span:first-child { transform: translateY(2.5px) rotate(45deg); }
+    body.menu-open .menu-toggle .bars span:last-child { transform: translateY(-2.5px) rotate(-45deg); }
 
-    /* ─── MAIN ─── */
-    main { margin-top: var(--header-h); }
+    /* ─── MENU PLEIN ÉCRAN ─── */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: var(--bg);
+      padding: calc(var(--header-h) + 40px) 40px 40px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s;
+    }
+    body.menu-open .menu-overlay { opacity: 1; visibility: visible; }
+    body.menu-open { overflow: hidden; }
+    .menu-grid {
+      max-width: var(--wrap);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 48px 40px;
+    }
+    .menu-group h3 {
+      font-family: var(--mono);
+      font-weight: 400;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .menu-group a {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      font-family: var(--serif);
+      font-size: 2rem;
+      line-height: 1.35;
+      transition: color 0.2s, padding 0.3s;
+    }
+    .menu-group a:hover { color: var(--accent); padding-left: 8px; }
+    .menu-group a small { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--muted); }
 
     /* ─── SECTIONS ─── */
-    .section { display: none; padding: 0 0 100px; }
-    .section:not(.hidden) { display: block; }
+    main { min-height: 100vh; }
+    .section { display: none; }
+    .section:not(.hidden) { display: block; animation: fadeIn 0.6s ease; }
     .hidden { display: none !important; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-    /* ─── HOME ─── */
-    #home { padding: 0; position: relative; }
-    #home .landscape-container {
-      width: 100%;
-      height: calc(100vh - var(--header-h));
+    /* ─── ACCUEIL ─── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 560px;
       overflow: hidden;
-      border: none;
+      background: #000;
     }
-    #home .landscape-container img {
-      width: 100%;
-      height: 100%;
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+    }
+    .hero-slide.active { opacity: 1; }
+    .hero-slide img {
+      width: 100%; height: 100%;
       object-fit: cover;
       display: block;
+      transform: scale(1.06);
     }
-    .home-overlay {
+    .hero-slide.active img { animation: kenburns 9s ease-out forwards; }
+    @keyframes kenburns { from { transform: scale(1.06); } to { transform: scale(1); } }
+    .hero::after {
+      content: "";
       position: absolute;
-      bottom: 60px;
-      left: 60px;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.65) 100%);
     }
-    .home-overlay h2 {
-      font-family: 'Courier Prime', monospace;
-      font-size: clamp(2.8rem, 6vw, 5.5rem);
+    .hero-content {
+      position: absolute;
+      left: 40px; right: 40px; bottom: 56px;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .hero-title {
+      font-family: var(--serif);
       font-weight: 400;
-      font-style: italic;
-      color: #ffffff;
-      line-height: 1.1;
-      text-shadow: 0 2px 24px rgba(0,0,0,0.35);
+      font-size: clamp(3.4rem, 10vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      color: #fff;
     }
-    .home-overlay p {
-      font-family: 'Courier Prime', monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.8);
-      margin-top: 12px;
+    .hero-title em { display: block; color: var(--paper); opacity: 0.9; }
+    .hero-meta { margin-left: auto; text-align: right; color: rgba(255,255,255,0.85); }
+    .hero-meta .mono-label { color: rgba(255,255,255,0.75); display: block; }
+    .hero-caption { margin-top: 10px; font-family: var(--serif); font-style: italic; font-size: 1.2rem; }
+    .scroll-cue {
+      position: absolute;
+      left: 50%; bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 2;
+      width: 1px; height: 36px;
+      background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,0.8));
+      animation: cue 2.2s ease-in-out infinite;
     }
+    @keyframes cue { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
 
-    /* ─── SECTION HEADER ─── */
-    .section-header {
-      padding: 70px 0 50px;
-      max-width: 1100px;
+    .intro {
+      max-width: var(--wrap);
       margin: 0 auto;
-      padding-left: calc((100% - 1100px) / 2);
-      padding-right: calc((100% - 1100px) / 2);
-      border-bottom: 1px solid var(--light-gray);
+      padding: 120px 40px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 60px;
+      align-items: end;
     }
+    .intro h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      line-height: 1;
+    }
+    .intro h2 em { color: var(--accent); }
+    .intro p { color: var(--muted); max-width: 560px; }
+    .intro .stats { margin-top: 24px; display: flex; gap: 36px; }
+    .intro .stats strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.4rem; color: var(--paper); line-height: 1; }
 
+    .trips {
+      max-width: var(--wrap);
+      margin: 0 auto;
+      padding: 0 40px 120px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 56px 28px;
+    }
+    .trip-card { display: block; }
+    .trip-card .cover {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: var(--bg-2);
+    }
+    .trip-card .cover img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 1.2s cubic-bezier(.2,.7,.2,1), filter 0.6s;
+      filter: saturate(0.92);
+    }
+    .trip-card:hover .cover img { transform: scale(1.05); filter: saturate(1.05); }
+    .trip-card .count {
+      position: absolute;
+      top: 14px; right: 14px;
+      font-size: 0.66rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px);
+      padding: 4px 10px;
+    }
+    .trip-card .info { padding-top: 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .trip-card h3 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 1.9rem;
+      line-height: 1.1;
+      transition: color 0.2s;
+    }
+    .trip-card:hover h3 { color: var(--accent); }
+    .trip-card .num { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; }
+    .trip-card .meta { margin-top: 6px; }
+    .trips .trip-card:nth-child(3n+2) { margin-top: 72px; }
+
+    /* ─── EN-TÊTE DE GALERIE ─── */
+    .section-header {
+      max-width: var(--wrap);
+      margin: 0 auto;
+      padding: calc(var(--header-h) + 90px) 40px 70px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      grid-template-areas:
+        "tag tag"
+        "title text"
+        "title film";
+      column-gap: 60px;
+      align-items: end;
+    }
     .section-header .location-tag {
-      font-family: 'Courier Prime', monospace;
-      font-size: 1rem;
+      grid-area: tag;
+      font-size: 0.72rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
-
     .section-header h2 {
-      font-family: 'Courier Prime', monospace;
-      font-size: clamp(2.2rem, 4vw, 3.6rem);
+      grid-area: title;
+      font-family: var(--serif);
       font-weight: 400;
-      font-style: italic;
-      color: var(--black);
-      line-height: 1.15;
-      margin-bottom: 24px;
+      font-size: clamp(3rem, 8vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: -0.01em;
     }
-
-    .section-header .description {
-      font-family: 'Courier Prime', monospace;
-      font-size: 0.95rem;
-      color: var(--dark-gray);
-      line-height: 1.8;
-      max-width: 600px;
-    }
-
+    .section-header .description { grid-area: text; color: var(--muted); max-width: 520px; }
+    .section-header .description:empty { display: none; }
     .section-header .film-note {
-      margin-top: 20px;
-      font-family: 'Courier Prime', monospace;
-      font-size: 0.9rem;
-      letter-spacing: 0.15em;
-      color: var(--mid-gray);
+      grid-area: film;
+      margin-top: 22px;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
+      color: var(--paper);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: start;
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+    }
+    .section-header .film-note::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
     }
 
-    /* ─── GALLERY ─── */
+    /* ─── GALERIE ─── */
     .gallery {
-      padding: 40px 0 0;
+      max-width: var(--wrap);
+      margin: 0 auto;
+      padding: 0 40px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-width: 1100px;
-      margin: 0 auto;
+      gap: var(--gap);
+      counter-reset: frame;
     }
-
-    .landscape-container {
-      width: 100%;
-      aspect-ratio: 3 / 2;
+    .landscape-container, .portrait {
+      position: relative;
       overflow: hidden;
-      border: none;
+      background: var(--bg-2);
+      counter-increment: frame;
+      cursor: zoom-in;
     }
+    .landscape-container { width: 100%; aspect-ratio: 3 / 2; }
+    .landscape-container img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .portrait-row { display: flex; gap: var(--gap); justify-content: center; }
+    .portrait { flex: 1; }
+    .portrait:only-child { flex: 0 0 calc(50% - var(--gap) / 2); }
+    .portrait img { display: block; width: 100%; height: auto; }
+    .landscape-container img, .portrait img { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+    .landscape-container:hover img, .portrait:hover img { transform: scale(1.015); }
 
-    .landscape-container img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      transition: opacity 0.3s ease;
+    /* Apparition au défilement */
+    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(.2,.7,.2,1); }
+    .js .reveal.in { opacity: 1; transform: none; }
+
+    /* ─── VOYAGE SUIVANT ─── */
+    .next-trip {
+      max-width: var(--wrap);
+      margin: 120px auto 0;
+      padding: 0 40px;
     }
+    .next-trip a {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 24px;
+      padding: 40px 0 0;
+      border-top: 1px solid var(--line);
+    }
+    .next-trip .big {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 7vw, 6rem);
+      line-height: 1;
+      transition: color 0.3s;
+    }
+    .next-trip a:hover .big { color: var(--accent); }
+    .next-trip .thumb { width: 180px; aspect-ratio: 3 / 2; overflow: hidden; }
+    .next-trip .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .landscape-container:hover img { opacity: 0.95; }
-
-    .portrait-row {
+    /* ─── PIED DE PAGE ─── */
+    .site-footer {
+      max-width: var(--wrap);
+      margin: 140px auto 0;
+      padding: 32px 40px 40px;
+      border-top: 1px solid var(--line);
       display: flex;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* ─── VISIONNEUSE ─── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(10, 9, 8, 0.97);
+      display: flex;
+      align-items: center;
       justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
     }
-
-    .portrait {
-      flex: 1;
-      overflow: hidden;
-      border: none;
+    .lightbox.open { opacity: 1; visibility: visible; }
+    .lightbox img {
+      max-width: calc(100vw - 160px);
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      box-shadow: 0 20px 80px rgba(0,0,0,0.5);
     }
-
-    /* Portrait seul : limité à 50% de la largeur, centré */
-    .portrait:only-child {
-      flex: 0 0 50%;
+    .lb-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 64px; height: 64px;
+      font-family: var(--serif);
+      font-size: 2.2rem;
+      color: var(--paper);
+      opacity: 0.6;
+      transition: opacity 0.2s, color 0.2s;
     }
-
-    .portrait img {
-      display: block;
-      width: 100%;
-      height: auto;
-      transition: opacity 0.3s ease;
-    }
-
-    .portrait:hover img { opacity: 0.95; }
+    .lb-btn:hover { opacity: 1; color: var(--accent); }
+    .lb-prev { left: 16px; }
+    .lb-next { right: 16px; }
+    .lb-close { position: absolute; top: 22px; right: 32px; }
+    .lb-counter { position: absolute; top: 26px; left: 32px; }
+    .lb-close:hover { color: var(--accent); }
 
     /* ─── RESPONSIVE ─── */
-    @media (max-width: 1180px) {
-      .section-header {
-        padding: 60px 40px 40px;
-        max-width: 100%;
-      }
-      .gallery {
-        padding: 32px 40px 0;
-        max-width: 100%;
-      }
+    @media (max-width: 1000px) {
+      .trips { grid-template-columns: repeat(2, 1fr); }
+      .trips .trip-card:nth-child(3n+2) { margin-top: 0; }
+      .trips .trip-card:nth-child(2n) { margin-top: 56px; }
+      .intro { grid-template-columns: 1fr; gap: 28px; padding-top: 90px; }
     }
 
-    @media (max-width: 768px) {
-      .navbar { display: none; }
-      .hamburger { display: flex; }
-      .sidebar { display: block; }
-      header { padding: 0 20px; }
-      .section-header { padding: 40px 20px 32px; }
-      .gallery { padding: 24px 20px 0; gap: 6px; }
-      .portrait-row { gap: 6px; }
-      .home-overlay { bottom: 32px; left: 24px; }
+    @media (max-width: 700px) {
+      :root { --header-h: 60px; --gap: 6px; }
+      .site-header { padding: 0 20px; }
+      .brand-sub, .header-nav .home-link { display: none; }
+      .brand-name { font-size: 1.45rem; }
+      .menu-overlay { padding: calc(var(--header-h) + 24px) 20px 40px; }
+      .menu-group a { font-size: 1.7rem; }
+      .hero-content { left: 20px; right: 20px; bottom: 48px; flex-direction: column; align-items: flex-start; }
+      .hero-meta { margin-left: 0; text-align: left; }
+      .intro { padding: 72px 20px 56px; }
+      .trips { grid-template-columns: 1fr; padding: 0 20px 80px; gap: 44px; }
+      .trips .trip-card:nth-child(2n) { margin-top: 0; }
+      .trip-card .cover { aspect-ratio: 4 / 3; }
+      .section-header {
+        padding: calc(var(--header-h) + 48px) 20px 40px;
+        grid-template-columns: 1fr;
+        grid-template-areas: "tag" "title" "text" "film";
+      }
+      .section-header h2 { margin-bottom: 20px; }
+      .gallery, .next-trip { padding: 0 6px; }
+      .next-trip { margin-top: 80px; padding: 0 20px; }
+      .next-trip .thumb { width: 110px; }
+      .site-footer { padding: 28px 20px 32px; margin-top: 90px; }
+      .lightbox img { max-width: 100vw; max-height: calc(100vh - 140px); }
+      .lb-btn { top: auto; bottom: 18px; transform: none; }
+      .lb-close { top: 16px; right: 16px; }
+      .lb-counter { top: 22px; left: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js .reveal { opacity: 1; transform: none; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ─── HEADER ─── -->
-  <header>
-    <div class="hamburger" id="hamburger">
-      <span></span><span></span><span></span>
-    </div>
-
-    <div class="header-title">
-      <h1>Argentik Travel</h1>
-      <p class="subtitle">Aventures de Gogo &amp; Lolo </p>
-    </div>
-
-    <nav class="navbar">
-      <ul>
-        <li><a href="#" data-section="home">Home</a></li>
-
-        <li class="has-submenu">
-          <a href="#" id="toggle-france">France <span class="arrow"></span></a>
-          <ul id="france-menu" class="sub-menu">
-            <li><a href="#" data-section="france-alpes">Alpes</a></li>
-            <li><a href="#" data-section="france-bretagne">Bretagne</a></li>
-            <li><a href="#" data-section="france-prefailles">Préfailles</a></li>
-            <li><a href="#" data-section="france-vosges">Vosges</a></li>
-          </ul>
-        </li>
-
-        <li class="has-submenu">
-          <a href="#" id="toggle-swiss">Suisse <span class="arrow"></span></a>
-          <ul id="swiss-menu" class="sub-menu">
-            <li><a href="#" data-section="swiss-lausanne">Lausanne</a></li>
-            <li><a href="#" data-section="swiss-alpes">Lioson</a></li>
-          </ul>
-        </li>
-
-        <li><a href="#" data-section="italy">Italie</a></li>
-
-        <li class="has-submenu">
-          <a href="#" id="toggle-australia">Australie <span class="arrow"></span></a>
-          <ul id="australia-menu" class="sub-menu">
-            <li><a href="#" data-section="australia-melbourne">Melbourne </a></li>
-            <li><a href="#" data-section="australia-great-ocean-road">Great Ocean Road</a></li>
-            <li><a href="#" data-section="australia-roadtrip">Roadtrip Sydney</a></li>
-            <li><a href="#" data-section="australia-philip-island">Phillip Island</a></li>
-            <li><a href="#" data-section="australia-animaux">Faune &amp; Flore</a></li>
-          </ul>
-        </li>
-
-        <li><a href="#" data-section="nouvelle-zelande">Nouvelle-Zélande</a></li>
-
-        <li><a href="#" data-section="polynesie">Polynésie</a></li>
-      </ul>
+  <!-- ─── EN-TÊTE ─── -->
+  <header class="site-header" id="site-header">
+    <a href="#home" class="brand">
+      <span class="brand-name">Argentik <em>Travel</em></span>
+      <span class="brand-sub">Aventures de Gogo &amp; Lolo</span>
+    </a>
+    <nav class="header-nav">
+      <a href="#home" class="home-link">Accueil</a>
+      <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu-overlay">
+        <span class="menu-label">Voyages</span>
+        <span class="bars"><span></span><span></span></span>
+      </button>
     </nav>
   </header>
 
-  <!-- ─── SIDEBAR ─── -->
-  <div class="sidebar" id="sidebar">
-    <ul>
-      <li><a href="#" data-section="home">Home</a></li>
-      <li class="has-submenu">
-        <a href="#" class="toggle-submenu">France <span class="arrow"></span></a>
-        <ul class="sub-menu">
-          <li><a href="#" data-section="france-alpes">Alpes</a></li>
-          <li><a href="#" data-section="france-bretagne">Bretagne</a></li>
-          <li><a href="#" data-section="france-prefailles">Préfailles</a></li>
-          <li><a href="#" data-section="france-vosges">Vosges</a></li>
-        </ul>
-      </li>
-      <li class="has-submenu">
-        <a href="#" class="toggle-submenu">Suisse <span class="arrow"></span></a>
-        <ul class="sub-menu">
-          <li><a href="#" data-section="swiss-lausanne">Lausanne</a></li>
-          <li><a href="#" data-section="swiss-alpes">Lioson</a></li>
-        </ul>
-      </li>
-      <li><a href="#" data-section="italy">Italie</a></li>
-      <li class="has-submenu">
-        <a href="#" class="toggle-submenu">Australie <span class="arrow"></span></a>
-        <ul class="sub-menu">
-          <li><a href="#" data-section="australia-melbourne">Melbourne</a></li>
-          <li><a href="#" data-section="australia-great-ocean-road">Great Ocean Road</a></li>
-          <li><a href="#" data-section="australia-roadtrip">Roadtrip</a></li>
-          <li><a href="#" data-section="australia-philip-island">Phillip Island</a></li>
-          <li><a href="#" data-section="australia-animaux">Faune &amp; Flore</a></li>
-        </ul>
-      </li>
-      <li><a href="#" data-section="nouvelle-zelande">Nouvelle-Zélande</a></li>
-      <li><a href="#" data-section="polynesie">Polynésie</a></li>
-    </ul>
+  <!-- ─── MENU (rempli automatiquement à partir des galeries) ─── -->
+  <div class="menu-overlay" id="menu-overlay">
+    <div class="menu-grid" id="menu-grid"></div>
   </div>
 
-  <!-- ─── MAIN ─── -->
+  <!-- ─── CONTENU ─── -->
   <main>
 
-    <!-- HOME -->
+    <!-- ACCUEIL -->
     <section id="home" class="section">
-      <div class="landscape-container" style="max-width:100%; height:calc(100vh - 72px); border:none;">
-        <img src="Photos/Polynésie/l2.JPG" alt="Couverture">
+      <div class="hero" id="hero">
+        <div class="hero-slide active"><img src="Photos/Nouvelle-Zelande/l007.jpg" alt="Mitre Peak, Nouvelle-Zélande"></div>
+        <div class="hero-content">
+          <div class="hero-meta">
+            <span class="mono-label">Pellicule 35mm · Canon T70</span>
+            <div class="hero-caption" id="hero-caption">Nouvelle-Zélande</div>
+          </div>
+        </div>
+        <div class="scroll-cue"></div>
       </div>
-      <div class="home-overlay">
-        <h2>Argentik Travel</h2>
-        <p>Pellicule 35mm · Canon T70 · 2025</p>
+
+      <div class="intro">
+        <h2>Carnets de voyage, <em>à l'argentique.</em></h2>
+        <div>
+          <p>Des voyages racontés sur pellicule, de la France à la Nouvelle-Zélande. Chaque carnet rassemble les photos d'un voyage, avec l'appareil et la pellicule utilisés.</p>
+          <div class="stats">
+            <div><strong id="stat-trips">–</strong><span class="mono-label">Carnets</span></div>
+            <div><strong id="stat-countries">–</strong><span class="mono-label">Pays</span></div>
+          </div>
+        </div>
       </div>
+
+      <div class="trips" id="trips"></div>
     </section>
 
     <!-- FRANCE – ALPES -->
@@ -1013,82 +1099,205 @@
 
   </main>
 
+  <footer class="site-footer">
+    <span class="mono-label">Argentik Travel · Gogo &amp; Lolo</span>
+    <span class="mono-label">Canon T70 · 35mm</span>
+  </footer>
+
+  <!-- ─── VISIONNEUSE ─── -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lb-close mono-label" id="lb-close">Fermer ✕</button>
+    <button class="lb-btn lb-prev" id="lb-prev" aria-label="Photo précédente">←</button>
+    <img id="lb-img" alt="">
+    <button class="lb-btn lb-next" id="lb-next" aria-label="Photo suivante">→</button>
+  </div>
+
   <script>
+    document.documentElement.classList.add('js');
+
     document.addEventListener('DOMContentLoaded', function () {
-      // ── Lazy loading sur toutes les images de galerie ──
-      document.querySelectorAll('.gallery img').forEach(img => {
-        img.loading = 'lazy';
-      });
-
-      // ── Sections : afficher la bonne dès le départ ──
-      document.querySelectorAll('.section').forEach(s => {
-        if (s.id !== 'home') s.classList.add('hidden');
-      });
-      document.getElementById('home').classList.remove('hidden');
-
-      // ── Navbar dropdowns ──
-      const dropdowns = [
-        { toggle: document.getElementById('toggle-france'),    menu: document.getElementById('france-menu') },
-        { toggle: document.getElementById('toggle-swiss'),     menu: document.getElementById('swiss-menu') },
-        { toggle: document.getElementById('toggle-australia'), menu: document.getElementById('australia-menu') },
+      // ── Pays, dans l'ordre du menu (préfixe de l'id de la section → nom affiché) ──
+      const COUNTRIES = [
+        ['france', 'France'],
+        ['swiss', 'Suisse'],
+        ['italy', 'Italie'],
+        ['australia', 'Australie'],
+        ['nouvelle-zelande', 'Nouvelle-Zélande'],
+        ['polynesie', 'Polynésie'],
+      ];
+      // Photo(s) en grand sur l'accueil : [image, légende]. Avec plusieurs photos, elles défilent.
+      const HERO = [
+        ['Photos/Nouvelle-Zelande/l007.jpg', 'Nouvelle-Zélande'],
       ];
 
-      function closeAllDropdowns() {
-        dropdowns.forEach(({ menu }) => menu.classList.remove('show'));
+      const text = el => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+      // Nettoie « Canon T70 · » quand la pellicule n'est pas encore renseignée
+      document.querySelectorAll('.film-note').forEach(f => { f.textContent = text(f).replace(/\s*·\s*$/, ''); });
+      const countryOf = id => {
+        const c = COUNTRIES.find(([prefix]) => id === prefix || id.startsWith(prefix + '-'));
+        return c ? c[1] : 'Ailleurs';
+      };
+
+      // ── Lire les galeries présentes dans la page ──
+      const trips = [...document.querySelectorAll('main .section')]
+        .filter(s => s.id !== 'home' && s.querySelector('.gallery img'))
+        .map(s => {
+          const imgs = [...s.querySelectorAll('.gallery img')];
+          const cover = s.querySelector('.gallery .landscape-container img') || imgs[0];
+          return {
+            id: s.id,
+            el: s,
+            title: text(s.querySelector('.section-header h2')),
+            tag: text(s.querySelector('.location-tag')),
+            film: text(s.querySelector('.film-note')).replace(/·\s*$/, '').trim(),
+            country: countryOf(s.id),
+            count: imgs.length,
+            cover: cover.getAttribute('src'),
+          };
+        })
+        .sort((a, b) => COUNTRIES.findIndex(c => c[1] === a.country) - COUNTRIES.findIndex(c => c[1] === b.country));
+
+      // ── Accueil : cartes des carnets + chiffres ──
+      const tripsEl = document.getElementById('trips');
+      trips.forEach((t, i) => {
+        const a = document.createElement('a');
+        a.className = 'trip-card reveal';
+        a.href = '#' + t.id;
+        a.innerHTML = `
+          <div class="cover"><img src="${t.cover}" alt="${t.title}" loading="lazy"></div>
+          <div class="info"><h3>${t.title}</h3></div>
+          <div class="meta mono-label">${t.tag}</div>`;
+        tripsEl.appendChild(a);
+      });
+      document.getElementById('stat-trips').textContent = trips.length;
+      document.getElementById('stat-countries').textContent = new Set(trips.map(t => t.country)).size;
+
+      // ── Menu plein écran, groupé par pays ──
+      const menuGrid = document.getElementById('menu-grid');
+      [...new Set(trips.map(t => t.country))].forEach(country => {
+        const g = document.createElement('div');
+        g.className = 'menu-group';
+        g.innerHTML = `<h3>${country}</h3>` + trips.filter(t => t.country === country)
+          .map(t => `<a href="#${t.id}">${t.title}</a>`).join('');
+        menuGrid.appendChild(g);
+      });
+
+      const body = document.body;
+      const toggle = document.getElementById('menu-toggle');
+      const setMenu = open => {
+        body.classList.toggle('menu-open', open);
+        toggle.setAttribute('aria-expanded', open);
+        toggle.querySelector('.menu-label').textContent = open ? 'Fermer' : 'Voyages';
+        updateHeader();
+      };
+      toggle.addEventListener('click', () => setMenu(!body.classList.contains('menu-open')));
+
+      // ── Lien « voyage suivant » en bas de chaque galerie ──
+      trips.forEach((t, i) => {
+        const next = trips[(i + 1) % trips.length];
+        const div = document.createElement('div');
+        div.className = 'next-trip';
+        div.innerHTML = `
+          <a href="#${next.id}">
+            <div><span class="mono-label">Carnet suivant · ${next.tag}</span><div class="big">${next.title} →</div></div>
+            <div class="thumb"><img src="${next.cover}" alt="" loading="lazy"></div>
+          </a>`;
+        t.el.appendChild(div);
+      });
+
+      // ── Navigation par adresse (#nouvelle-zelande…), le bouton retour fonctionne ──
+      const header = document.getElementById('site-header');
+      function updateHeader() {
+        const onHero = location.hash === '' || location.hash === '#home';
+        header.classList.toggle('solid', body.classList.contains('menu-open') || !onHero || window.scrollY > window.innerHeight - 120);
       }
-
-      dropdowns.forEach(({ toggle, menu }) => {
-        toggle.addEventListener('click', e => {
-          e.preventDefault();
-          const willShow = !menu.classList.contains('show');
-          closeAllDropdowns();
-          if (willShow) menu.classList.add('show');
-        });
-      });
-
-      document.addEventListener('click', e => {
-        if (!e.target.closest('.has-submenu')) closeAllDropdowns();
-      });
-
-      // ── Navigation sections ──
-      function showSection(id) {
-        document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+      function show() {
+        const id = location.hash.slice(1) || 'home';
         const target = document.getElementById(id);
-        if (target) {
-          target.classList.remove('hidden');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        closeAllDropdowns();
-        closeSidebar();
+        if (!target || !target.classList.contains('section')) return;
+        document.querySelectorAll('main .section').forEach(s => s.classList.add('hidden'));
+        target.classList.remove('hidden');
+        setMenu(false);
+        window.scrollTo(0, 0);
+        const t = trips.find(t => t.id === id);
+        document.title = t ? `${t.title} · Argentik Travel` : 'Argentik Travel · Carnets de voyage sur pellicule';
+        observeReveals(target);
+      }
+      window.addEventListener('hashchange', show);
+      window.addEventListener('scroll', updateHeader, { passive: true });
+
+      // ── Apparition douce des photos au défilement ──
+      const io = 'IntersectionObserver' in window
+        ? new IntersectionObserver(entries => entries.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+          }), { rootMargin: '0px 0px -8% 0px' })
+        : null;
+      function observeReveals(root) {
+        root.querySelectorAll('.landscape-container, .portrait-row, .trip-card, .next-trip').forEach(el => {
+          el.classList.add('reveal');
+          if (io && !el.classList.contains('in')) io.observe(el); else el.classList.add('in');
+        });
       }
 
-      document.querySelectorAll('a[data-section]').forEach(a => {
-        a.addEventListener('click', e => {
-          e.preventDefault();
-          showSection(a.dataset.section);
-        });
+      document.querySelectorAll('.gallery img').forEach(img => { img.loading = 'lazy'; img.decoding = 'async'; });
+      show();
+
+      // ── Diaporama de l'accueil ──
+      const hero = document.getElementById('hero');
+      const caption = document.getElementById('hero-caption');
+      HERO.slice(1).forEach(([src, label]) => {
+        const d = document.createElement('div');
+        d.className = 'hero-slide';
+        d.innerHTML = `<img src="${src}" alt="${label}">`;
+        hero.insertBefore(d, hero.querySelector('.hero-content'));
       });
+      const slides = [...hero.querySelectorAll('.hero-slide')];
+      let current = 0;
+      if (slides.length > 1) setInterval(() => {
+        if (document.hidden || document.getElementById('home').classList.contains('hidden')) return;
+        slides[current].classList.remove('active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('active');
+        caption.textContent = HERO[current][1];
+      }, 6000);
 
-      // ── Sidebar ──
-      const hamburger = document.getElementById('hamburger');
-      const sidebar = document.getElementById('sidebar');
-
-      hamburger.addEventListener('click', () => {
-        sidebar.classList.add('show');
-        hamburger.style.display = 'none';
-      });
-
-      function closeSidebar() {
-        sidebar.classList.remove('show');
-        hamburger.style.display = 'flex';
-        document.querySelectorAll('.sidebar .sub-menu').forEach(sm => sm.classList.remove('show'));
+      // ── Visionneuse plein écran ──
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lb-img');
+      let lbList = [], lbIndex = 0;
+      function lbShow(i) {
+        lbIndex = (i + lbList.length) % lbList.length;
+        lbImg.src = lbList[lbIndex].getAttribute('src');
+        lbImg.alt = lbList[lbIndex].alt;
       }
-
-      document.querySelectorAll('.sidebar .toggle-submenu').forEach(btn => {
-        btn.addEventListener('click', e => {
-          e.preventDefault();
-          btn.nextElementSibling.classList.toggle('show');
-        });
+      function lbOpen(img) {
+        lbList = [...img.closest('.gallery').querySelectorAll('img')];
+        lbShow(lbList.indexOf(img));
+        lb.classList.add('open');
+        lb.setAttribute('aria-hidden', 'false');
+      }
+      function lbClose() { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); }
+      document.querySelectorAll('.gallery').forEach(g => g.addEventListener('click', e => {
+        const box = e.target.closest('.landscape-container, .portrait');
+        if (box) lbOpen(box.querySelector('img'));
+      }));
+      document.getElementById('lb-prev').addEventListener('click', e => { e.stopPropagation(); lbShow(lbIndex - 1); });
+      document.getElementById('lb-next').addEventListener('click', e => { e.stopPropagation(); lbShow(lbIndex + 1); });
+      document.getElementById('lb-close').addEventListener('click', lbClose);
+      lb.addEventListener('click', e => { if (e.target === lb) lbClose(); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { lbClose(); setMenu(false); }
+        if (!lb.classList.contains('open')) return;
+        if (e.key === 'ArrowLeft') lbShow(lbIndex - 1);
+        if (e.key === 'ArrowRight') lbShow(lbIndex + 1);
+      });
+      let touchX = null;
+      lb.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', e => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 50) lbShow(lbIndex + (dx < 0 ? 1 : -1));
+        touchX = null;
       });
     });
   </script>
