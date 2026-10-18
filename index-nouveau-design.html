@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Argentik Travel · Carnets de voyage sur pellicule</title>
+  <meta name="description" content="Carnets de voyage photographiés à l'argentique, Canon T70, pellicule 35mm.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #12110f;
+      --bg-2: #1b1a17;
+      --paper: #ece4d4;
+      --muted: #8f877a;
+      --line: rgba(236, 228, 212, 0.12);
+      --accent: #e8743a;
+      --serif: 'Instrument Serif', 'Times New Roman', serif;
+      --mono: 'DM Mono', 'Courier New', monospace;
+      --header-h: 72px;
+      --wrap: 1280px;
+      --gap: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--paper);
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grain de pellicule très léger sur toute la page */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+    .mono-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── HEADER ─── */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      z-index: 200;
+      transition: background 0.4s ease, border-color 0.4s ease;
+      border-bottom: 1px solid transparent;
+    }
+    .site-header.solid {
+      background: rgba(18, 17, 15, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom-color: var(--line);
+    }
+    .brand { display: flex; align-items: baseline; gap: 14px; }
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      line-height: 1;
+      letter-spacing: 0.01em;
+    }
+    .brand-name em { color: var(--accent); }
+    .brand-sub { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+
+    .header-nav { display: flex; align-items: center; gap: 32px; }
+    .header-nav a, .menu-toggle {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .header-nav a:hover, .menu-toggle:hover { color: var(--accent); }
+    .menu-toggle { display: flex; align-items: center; gap: 10px; }
+    .menu-toggle .bars { display: inline-flex; flex-direction: column; gap: 4px; }
+    .menu-toggle .bars span { width: 18px; height: 1px; background: currentColor; transition: transform 0.3s; }
+    body.menu-open .menu-toggle .bars span:first-child { transform: translateY(2.5px) rotate(45deg); }
+    body.menu-open .menu-toggle .bars span:last-child { transform: translateY(-2.5px) rotate(-45deg); }
+
+    /* ─── MENU PLEIN ÉCRAN ─── */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: var(--bg);
+      padding: calc(var(--header-h) + 40px) 40px 40px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s;
+    }
+    body.menu-open .menu-overlay { opacity: 1; visibility: visible; }
+    body.menu-open { overflow: hidden; }
+    .menu-grid {
+      max-width: var(--wrap);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 48px 40px;
+    }
+    .menu-group h3 {
+      font-family: var(--mono);
+      font-weight: 400;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .menu-group a {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      font-family: var(--serif);
+      font-size: 2rem;
+      line-height: 1.35;
+      transition: color 0.2s, padding 0.3s;
+    }
+    .menu-group a:hover { color: var(--accent); padding-left: 8px; }
+    .menu-group a small { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--muted); }
+
+    /* ─── SECTIONS ─── */
+    main { min-height: 100vh; }
+    .section { display: none; }
+    .section:not(.hidden) { display: block; animation: fadeIn 0.6s ease; }
+    .hidden { display: none !important; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ─── ACCUEIL ─── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 560px;
+      overflow: hidden;
+      background: #000;
+    }
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+    }
+    .hero-slide.active { opacity: 1; }
+    .hero-slide img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.06);
+    }
+    .hero-slide.active img { animation: kenburns 9s ease-out forwards; }
+    @keyframes kenburns { from { transform: scale(1.06); } to { transform: scale(1); } }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.65) 100%);
+    }
+    .hero-content {
+      position: absolute;
+      left: 40px; right: 40px; bottom: 56px;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(3.4rem, 10vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+    .hero-title em { display: block; color: var(--paper); opacity: 0.9; }
+    .hero-meta { margin-left: auto; text-align: right; color: rgba(255,255,255,0.85); }
+    .hero-meta .mono-label { color: rgba(255,255,255,0.75); display: block; }
+    .hero-caption { margin-top: 10px; font-family: var(--serif); font-style: italic; font-size: 1.2rem; }
+    .scroll-cue {
+      position: absolute;
+      left: 50%; bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 2;
+      width: 1px; height: 36px;
+      background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,0.8));
+      animation: cue 2.2s ease-in-out infinite;
+    }
+    @keyframes cue { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+
+    .intro {
+      max-width: var(--wrap);
+      margin: 0 auto;
+      padding: 120px 40px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 60px;
+      align-items: end;
+    }
+    .intro h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      line-height: 1;
+    }
+    .intro h2 em { color: var(--accent); }
+    .intro p { color: var(--muted); max-width: 560px; }
+    .intro .stats { margin-top: 24px; display: flex; gap: 36px; }
+    .intro .stats strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.4rem; color: var(--paper); line-height: 1; }
+
+    .trips {
+      max-width: var(--wrap);
+      margin: 0 auto;
+      padding: 0 40px 120px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 56px 28px;
+    }
+    .trip-card { display: block; }
+    .trip-card .cover {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: var(--bg-2);
+    }
+    .trip-card .cover img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 1.2s cubic-bezier(.2,.7,.2,1), filter 0.6s;
+      filter: saturate(0.92);
+    }
+    .trip-card:hover .cover img { transform: scale(1.05); filter: saturate(1.05); }
+    .trip-card .count {
+      position: absolute;
+      top: 14px; right: 14px;
+      font-size: 0.66rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px);
+      padding: 4px 10px;
+    }
+    .trip-card .info { padding-top: 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .trip-card h3 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 1.9rem;
+      line-height: 1.1;
+      transition: color 0.2s;
+    }
+    .trip-card:hover h3 { color: var(--accent); }
+    .trip-card .num { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; }
+    .trip-card .meta { margin-top: 6px; }
+    .trips .trip-card:nth-child(3n+2) { margin-top: 72px; }
+
+    /* ─── EN-TÊTE DE GALERIE ─── */
+    .section-header {
+      max-width: var(--wrap);
+      margin: 0 auto;
+      padding: calc(var(--header-h) + 90px) 40px 70px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      grid-template-areas:
+        "tag tag"
+        "title text"
+        "title film";
+      column-gap: 60px;
+      align-items: end;
+    }
+    .section-header .location-tag {
+      grid-area: tag;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+    .section-header h2 {
+      grid-area: title;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(3rem, 8vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+    }
+    .section-header .description { grid-area: text; color: var(--muted); max-width: 520px; }
+    .section-header .description:empty { display: none; }
+    .section-header .film-note {
+      grid-area: film;
+      margin-top: 22px;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--paper);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: start;
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+    }
+    .section-header .film-note::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ─── GALERIE ─── */
+    .gallery {
+      max-width: var(--wrap);
+      margin: 0 auto;
+      padding: 0 40px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      counter-reset: frame;
+    }
+    .landscape-container, .portrait {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-2);
+      counter-increment: frame;
+      cursor: zoom-in;
+    }
+    .landscape-container { width: 100%; aspect-ratio: 3 / 2; }
+    .landscape-container img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .portrait-row { display: flex; gap: var(--gap); justify-content: center; }
+    .portrait { flex: 1; }
+    .portrait:only-child { flex: 0 0 calc(50% - var(--gap) / 2); }
+    .portrait img { display: block; width: 100%; height: auto; }
+    .landscape-container img, .portrait img { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+    .landscape-container:hover img, .portrait:hover img { transform: scale(1.015); }
+
+    /* Apparition au défilement */
+    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(.2,.7,.2,1); }
+    .js .reveal.in { opacity: 1; transform: none; }
+
+    /* ─── VOYAGE SUIVANT ─── */
+    .next-trip {
+      max-width: var(--wrap);
+      margin: 120px auto 0;
+      padding: 0 40px;
+    }
+    .next-trip a {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 24px;
+      padding: 40px 0 0;
+      border-top: 1px solid var(--line);
+    }
+    .next-trip .big {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 7vw, 6rem);
+      line-height: 1;
+      transition: color 0.3s;
+    }
+    .next-trip a:hover .big { color: var(--accent); }
+    .next-trip .thumb { width: 180px; aspect-ratio: 3 / 2; overflow: hidden; }
+    .next-trip .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* ─── PIED DE PAGE ─── */
+    .site-footer {
+      max-width: var(--wrap);
+      margin: 140px auto 0;
+      padding: 32px 40px 40px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* ─── VISIONNEUSE ─── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(10, 9, 8, 0.97);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    .lightbox.open { opacity: 1; visibility: visible; }
+    .lightbox img {
+      max-width: calc(100vw - 160px);
+      max-height: calc(100vh - 120px);
+      object-fit: contain;
+      box-shadow: 0 20px 80px rgba(0,0,0,0.5);
+    }
+    .lb-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 64px; height: 64px;
+      font-family: var(--serif);
+      font-size: 2.2rem;
+      color: var(--paper);
+      opacity: 0.6;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .lb-btn:hover { opacity: 1; color: var(--accent); }
+    .lb-prev { left: 16px; }
+    .lb-next { right: 16px; }
+    .lb-close { position: absolute; top: 22px; right: 32px; }
+    .lb-counter { position: absolute; top: 26px; left: 32px; }
+    .lb-close:hover { color: var(--accent); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1000px) {
+      .trips { grid-template-columns: repeat(2, 1fr); }
+      .trips .trip-card:nth-child(3n+2) { margin-top: 0; }
+      .trips .trip-card:nth-child(2n) { margin-top: 56px; }
+      .intro { grid-template-columns: 1fr; gap: 28px; padding-top: 90px; }
+    }
+
+    @media (max-width: 700px) {
+      :root { --header-h: 60px; --gap: 6px; }
+      .site-header { padding: 0 20px; }
+      .brand-sub, .header-nav .home-link { display: none; }
+      .brand-name { font-size: 1.45rem; }
+      .menu-overlay { padding: calc(var(--header-h) + 24px) 20px 40px; }
+      .menu-group a { font-size: 1.7rem; }
+      .hero-content { left: 20px; right: 20px; bottom: 48px; flex-direction: column; align-items: flex-start; }
+      .hero-meta { margin-left: 0; text-align: left; }
+      .intro { padding: 72px 20px 56px; }
+      .trips { grid-template-columns: 1fr; padding: 0 20px 80px; gap: 44px; }
+      .trips .trip-card:nth-child(2n) { margin-top: 0; }
+      .trip-card .cover { aspect-ratio: 4 / 3; }
+      .section-header {
+        padding: calc(var(--header-h) + 48px) 20px 40px;
+        grid-template-columns: 1fr;
+        grid-template-areas: "tag" "title" "text" "film";
+      }
+      .section-header h2 { margin-bottom: 20px; }
+      .gallery, .next-trip { padding: 0 6px; }
+      .next-trip { margin-top: 80px; padding: 0 20px; }
+      .next-trip .thumb { width: 110px; }
+      .site-footer { padding: 28px 20px 32px; margin-top: 90px; }
+      .lightbox img { max-width: 100vw; max-height: calc(100vh - 140px); }
+      .lb-btn { top: auto; bottom: 18px; transform: none; }
+      .lb-close { top: 16px; right: 16px; }
+      .lb-counter { top: 22px; left: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── EN-TÊTE ─── -->
+  <header class="site-header" id="site-header">
+    <a href="#home" class="brand">
+      <span class="brand-name">Argentik <em>Travel</em></span>
+      <span class="brand-sub">Aventures de Gogo &amp; Lolo</span>
+    </a>
+    <nav class="header-nav">
+      <a href="#home" class="home-link">Accueil</a>
+      <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu-overlay">
+        <span class="menu-label">Voyages</span>
+        <span class="bars"><span></span><span></span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ─── MENU (rempli automatiquement à partir des galeries) ─── -->
+  <div class="menu-overlay" id="menu-overlay">
+    <div class="menu-grid" id="menu-grid"></div>
+  </div>
+
+  <!-- ─── CONTENU ─── -->
+  <main>
+
+    <!-- ACCUEIL -->
+    <section id="home" class="section">
+      <div class="hero" id="hero">
+        <div class="hero-slide active"><img src="Photos/Nouvelle-Zelande/l007.jpg" alt="Mitre Peak, Nouvelle-Zélande"></div>
+        <div class="hero-content">
+          <div class="hero-meta">
+            <span class="mono-label">Pellicule 35mm · Canon T70</span>
+            <div class="hero-caption" id="hero-caption">Nouvelle-Zélande</div>
+          </div>
+        </div>
+        <div class="scroll-cue"></div>
+      </div>
+
+      <div class="intro">
+        <h2>Carnets de voyage, <em>à l'argentique.</em></h2>
+        <div>
+          <p>Des voyages racontés sur pellicule, de la France à la Nouvelle-Zélande. Chaque carnet rassemble les photos d'un voyage, avec l'appareil et la pellicule utilisés.</p>
+          <div class="stats">
+            <div><strong id="stat-trips">–</strong><span class="mono-label">Carnets</span></div>
+            <div><strong id="stat-countries">–</strong><span class="mono-label">Pays</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trips" id="trips"></div>
+    </section>
+
+    <!-- FRANCE – ALPES -->
+    <section id="france-alpes" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">France · Août 2025</div>
+        <h2>Les Alpes</h2>
+        <p class="description">
+          Séjour dans les Alpes françaises à Valmorel, un village de montagne situé dans la vallée de la Tarentaise, en Savoie. 
+        
+        <p class="film-note">Canon T70 · Kodak Gold 200</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/France/Alpes/l001.jpg" alt="Alpes paysage 1"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Alpes/p001.jpg" alt="Alpes portrait 1"></div>
+          <div class="portrait"><img src="Photos/France/Alpes/p002.jpg" alt="Alpes portrait 2"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Alpes/l002.jpg" alt="Alpes paysage 2"></div>
+        <div class="landscape-container"><img src="Photos/France/Alpes/l003.jpg" alt="Alpes paysage 3"></div>
+      </div>
+    </section>
+
+    <!-- FRANCE – BRETAGNE -->
+    <section id="france-bretagne" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Finistère · Juin 2026</div>
+        <h2>Bretagne  </h2>
+        <p class="description">
+          Séjour en Bretagne à la pointe de Pen Hir, sur la presqu'île de Crozon et à Lagonna. 
+        </p>
+        <p class="film-note">Canon T70 · Kodak Gold 200</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/France/Bretagne/l2.JPG" alt="bretagne 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Bretagne/p1.JPG" alt="Melbourne portrait 1"></div><div class="portrait"><img src="Photos/France/Bretagne/p8.JPG" alt="Melbourne portrait 2"></div></div>
+        <div class="landscape-container"><img src="Photos/France/Bretagne/l1.JPG" alt="bretagne 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Bretagne/p7.JPG" alt="Melbourne portrait 1"></div><div class="portrait"><img src="Photos/France/Bretagne/p4.JPG" alt="Melbourne portrait 2"></div></div>
+        <div class="landscape-container"><img src="Photos/France/Bretagne/l3.JPG" alt="bretagne 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Bretagne/p5.JPG" alt="Melbourne portrait 1"></div><div class="portrait"><img src="Photos/France/Bretagne/p6.JPG" alt="Melbourne portrait 2"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Bretagne/p2.JPG" alt="Melbourne portrait 1"></div><div class="portrait"><img src="Photos/France/Bretagne/p3.JPG" alt="Melbourne portrait 2"></div></div>
+       
+        
+      </div>
+    </section>
+
+    <!-- FRANCE – PRÉFAILLES -->
+    <section id="france-prefailles" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">France · Juin &amp; Juillet 2025</div>
+        <h2>Préfailles</h2>
+        <p class="description">
+          Un été à Préfailles avec les copains, situé sur la côte de Jade en face de Noirmoutier.  
+        <p class="film-note">Canon T70 · Kodak Ultramax 400</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l001.jpg" alt="Préfailles paysage 1"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Préfailles/p001.jpg" alt="Préfailles portrait 1"></div>
+          <div class="portrait"><img src="Photos/France/Préfailles/p002.jpg" alt="Préfailles portrait 2"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l002.jpg" alt="Préfailles paysage 2"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Préfailles/p003.jpg" alt="Préfailles portrait 3"></div>
+          <div class="portrait"><img src="Photos/France/Préfailles/p004.jpg" alt="Préfailles portrait 4"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l003.jpg" alt="Préfailles paysage 3"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Préfailles/p005.jpg" alt="Préfailles portrait 5"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l004.jpg" alt="Préfailles paysage 4"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l005.jpg" alt="Préfailles paysage 5"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l006.jpg" alt="Préfailles paysage 6"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l007.jpg" alt="Préfailles paysage 7"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l008.jpg" alt="Préfailles paysage 8"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l009.jpg" alt="Préfailles paysage 9"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l010.jpg" alt="Préfailles paysage 10"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l011.jpg" alt="Préfailles paysage 11"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l012.jpg" alt="Préfailles paysage 12"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l013.jpg" alt="Préfailles paysage 13"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l014.jpg" alt="Préfailles paysage 14"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l015.jpg" alt="Préfailles paysage 15"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l016.jpg" alt="Préfailles paysage 16"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l017.jpg" alt="Préfailles paysage 17"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l018.jpg" alt="Préfailles paysage 18"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l019.jpg" alt="Préfailles paysage 19"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l020.jpg" alt="Préfailles paysage 20"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l021.jpg" alt="Préfailles paysage 21"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l022.jpg" alt="Préfailles paysage 22"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l023.jpg" alt="Préfailles paysage 23"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l024.jpg" alt="Préfailles paysage 24"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l025.jpg" alt="Préfailles paysage 25"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l026.jpg" alt="Préfailles paysage 26"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l027.jpg" alt="Préfailles paysage 27"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l028.jpg" alt="Préfailles paysage 28"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l029.jpg" alt="Préfailles paysage 29"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l030.jpg" alt="Préfailles paysage 30"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l031.jpg" alt="Préfailles paysage 31"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l032.jpg" alt="Préfailles paysage 32"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l033.jpg" alt="Préfailles paysage 33"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l034.jpg" alt="Préfailles paysage 34"></div>
+        <div class="landscape-container"><img src="Photos/France/Préfailles/l035.jpg" alt="Préfailles paysage 35"></div>
+      </div>
+    </section>
+
+    <!-- FRANCE – VOSGES -->
+    <section id="france-vosges" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">France · Août 2025</div>
+        <h2>Les Vosges</h2>
+        <p class="description">
+          Séjour dans les Vosges à Allarmont. Randonnée au lac de Pierre-Percée
+        <p class="film-note">Canon T70 · Kodak Gold 200</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/France/Vosges/l001.jpg" alt="Vosges paysage 1"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Vosges/p001.jpg" alt="Vosges portrait 1"></div>
+          <div class="portrait"><img src="Photos/France/Vosges/p002.jpg" alt="Vosges portrait 2"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Vosges/l002.jpg" alt="Vosges paysage 2"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Vosges/p003.jpg" alt="Vosges portrait 3"></div>
+          <div class="portrait"><img src="Photos/France/Vosges/p004.jpg" alt="Vosges portrait 4"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Vosges/l003.jpg" alt="Vosges paysage 3"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Vosges/p005.jpg" alt="Vosges portrait 5"></div>
+          <div class="portrait"><img src="Photos/France/Vosges/p006.jpg" alt="Vosges portrait 6"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Vosges/l004.jpg" alt="Vosges paysage 4"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Vosges/p007.jpg" alt="Vosges portrait 7"></div>
+          <div class="portrait"><img src="Photos/France/Vosges/p008.jpg" alt="Vosges portrait 8"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Vosges/l005.jpg" alt="Vosges paysage 5"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Vosges/p009.jpg" alt="Vosges portrait 9"></div>
+          <div class="portrait"><img src="Photos/France/Vosges/p010.jpg" alt="Vosges portrait 10"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Vosges/l006.jpg" alt="Vosges paysage 6"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Vosges/p011.jpg" alt="Vosges portrait 11"></div>
+          <div class="portrait"><img src="Photos/France/Vosges/p012.jpg" alt="Vosges portrait 12"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Vosges/l007.jpg" alt="Vosges paysage 7"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/France/Vosges/p013.jpg" alt="Vosges portrait 13"></div>
+          <div class="portrait"><img src="Photos/France/Vosges/p014.jpg" alt="Vosges portrait 14"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/France/Vosges/l008.jpg" alt="Vosges paysage 8"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p015.jpg" alt="Vosges portrait 15"></div><div class="portrait"><img src="Photos/France/Vosges/p016.jpg" alt="Vosges portrait 16"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p017.jpg" alt="Vosges portrait 17"></div><div class="portrait"><img src="Photos/France/Vosges/p018.jpg" alt="Vosges portrait 18"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p019.jpg" alt="Vosges portrait 19"></div><div class="portrait"><img src="Photos/France/Vosges/p020.jpg" alt="Vosges portrait 20"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p021.jpg" alt="Vosges portrait 21"></div><div class="portrait"><img src="Photos/France/Vosges/p022.jpg" alt="Vosges portrait 22"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p023.jpg" alt="Vosges portrait 23"></div><div class="portrait"><img src="Photos/France/Vosges/p024.jpg" alt="Vosges portrait 24"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p025.jpg" alt="Vosges portrait 25"></div><div class="portrait"><img src="Photos/France/Vosges/p026.jpg" alt="Vosges portrait 26"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p027.jpg" alt="Vosges portrait 27"></div><div class="portrait"><img src="Photos/France/Vosges/p028.jpg" alt="Vosges portrait 28"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p029.jpg" alt="Vosges portrait 29"></div><div class="portrait"><img src="Photos/France/Vosges/p030.jpg" alt="Vosges portrait 30"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p031.jpg" alt="Vosges portrait 31"></div><div class="portrait"><img src="Photos/France/Vosges/p032.jpg" alt="Vosges portrait 32"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p033.jpg" alt="Vosges portrait 33"></div><div class="portrait"><img src="Photos/France/Vosges/p034.jpg" alt="Vosges portrait 34"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p035.jpg" alt="Vosges portrait 35"></div><div class="portrait"><img src="Photos/France/Vosges/p036.jpg" alt="Vosges portrait 36"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/France/Vosges/p037.jpg" alt="Vosges portrait 37"></div></div>
+      </div>
+    </section>
+
+    <!-- SUISSE – LAUSANNE -->
+    <section id="swiss-lausanne" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Suisse · Mai 2025</div>
+        <h2>Lausanne</h2>
+        <p class="description">
+          Quelques photos prises à Lausanne, ville suisse au bord du lac Léman. 
+        <p class="film-note">Canon T70 · Kodak Gold 200</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Suisse/Lausanne/l001.jpg" alt="Lausanne paysage 1"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lausanne/l002.jpg" alt="Lausanne paysage 2"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lausanne/l003.jpg" alt="Lausanne paysage 3"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lausanne/l004.jpg" alt="Lausanne paysage 4"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lausanne/l005.jpg" alt="Lausanne paysage 5"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lausanne/l006.jpg" alt="Lausanne paysage 6"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lausanne/l007.jpg" alt="Lausanne paysage 7"></div>
+      </div>
+    </section>
+
+    <!-- SUISSE – LAC LIOSON -->
+    <section id="swiss-alpes" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Suisse · Juin 2025</div>
+        <h2>Lac Lioson</h2>
+        <p class="description">
+          Randonée au lac de Lioson situé dans le canton de Vaud en Suisse. 
+        </p>
+        <p class="film-note">Canon T70 · Kodak Gold 200</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l001.jpg" alt="Lac Lioson paysage 1"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l002.jpg" alt="Lac Lioson paysage 2"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l003.jpg" alt="Lac Lioson paysage 3"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l004.jpg" alt="Lac Lioson paysage 4"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l005.jpg" alt="Lac Lioson paysage 5"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l006.jpg" alt="Lac Lioson paysage 6"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l007.jpg" alt="Lac Lioson paysage 7"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l008.jpg" alt="Lac Lioson paysage 8"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l009.jpg" alt="Lac Lioson paysage 9"></div>
+        <div class="landscape-container"><img src="Photos/Suisse/Lioson Lake/l010.jpg" alt="Lac Lioson paysage 10"></div>
+      </div>
+    </section>
+
+    <!-- ITALIE -->
+    <section id="italy" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Italie · Mai 2025</div>
+        <h2>Vallée d'Aoste</h2>
+        <p class="description">
+          Séjour dans la Vallée d'Aoste, randonnée aux cascades de Lillaz proche du parc national du Grand Paradis. Puis passage à Courmayeur puis Aoste. 
+        </p>
+        <p class="film-note">Canon T70 · Kodak Gold 200</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Italie/l001.jpg" alt="Vallée d'Aoste paysage 1"></div>
+        <div class="landscape-container"><img src="Photos/Italie/l002.jpg" alt="Vallée d'Aoste paysage 2"></div>
+        <div class="landscape-container"><img src="Photos/Italie/l003.jpg" alt="Vallée d'Aoste paysage 3"></div>
+        <div class="landscape-container"><img src="Photos/Italie/l004.jpg" alt="Vallée d'Aoste paysage 4"></div>
+        <div class="landscape-container"><img src="Photos/Italie/l005.jpg" alt="Vallée d'Aoste paysage 5"></div>
+        <div class="landscape-container"><img src="Photos/Italie/l006.jpg" alt="Vallée d'Aoste paysage 6"></div>
+        <div class="landscape-container"><img src="Photos/Italie/l007.jpg" alt="Vallée d'Aoste paysage 7"></div>
+        <div class="landscape-container"><img src="Photos/Italie/l008.jpg" alt="Vallée d'Aoste paysage 8"></div>
+        <div class="landscape-container"><img src="Photos/Italie/l009.jpg" alt="Vallée d'Aoste paysage 9"></div>
+      </div>
+    </section>
+
+    <!-- NOUVELLE-ZÉLANDE -->
+    <section id="nouvelle-zelande" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Nouvelle-Zélande · À venir</div>
+        <h2>Nouvelle-Zélande</h2>
+        <p class="description">
+        </p>
+        <p class="film-note">Canon T70 · </p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l007.jpg" alt="Nouvelle-Zélande paysage 7"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p024.jpg" alt="Nouvelle-Zélande portrait 24"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p036.jpg" alt="Nouvelle-Zélande portrait 36"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l010.jpg" alt="Nouvelle-Zélande paysage 10"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p014.jpg" alt="Nouvelle-Zélande portrait 14"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p004.jpg" alt="Nouvelle-Zélande portrait 4"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l012.jpg" alt="Nouvelle-Zélande paysage 12"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p041.jpg" alt="Nouvelle-Zélande portrait 41"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p029.jpg" alt="Nouvelle-Zélande portrait 29"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l006.jpg" alt="Nouvelle-Zélande paysage 6"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p001.jpg" alt="Nouvelle-Zélande portrait 1"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p002.jpg" alt="Nouvelle-Zélande portrait 2"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p003.jpg" alt="Nouvelle-Zélande portrait 3"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p005.jpg" alt="Nouvelle-Zélande portrait 5"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l001.jpg" alt="Nouvelle-Zélande paysage 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p006.jpg" alt="Nouvelle-Zélande portrait 6"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p007.jpg" alt="Nouvelle-Zélande portrait 7"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p008.jpg" alt="Nouvelle-Zélande portrait 8"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p009.jpg" alt="Nouvelle-Zélande portrait 9"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l002.jpg" alt="Nouvelle-Zélande paysage 2"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p010.jpg" alt="Nouvelle-Zélande portrait 10"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p011.jpg" alt="Nouvelle-Zélande portrait 11"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p012.jpg" alt="Nouvelle-Zélande portrait 12"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p013.jpg" alt="Nouvelle-Zélande portrait 13"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l003.jpg" alt="Nouvelle-Zélande paysage 3"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p015.jpg" alt="Nouvelle-Zélande portrait 15"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p016.jpg" alt="Nouvelle-Zélande portrait 16"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l004.jpg" alt="Nouvelle-Zélande paysage 4"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p017.jpg" alt="Nouvelle-Zélande portrait 17"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p018.jpg" alt="Nouvelle-Zélande portrait 18"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p019.jpg" alt="Nouvelle-Zélande portrait 19"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p020.jpg" alt="Nouvelle-Zélande portrait 20"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l005.jpg" alt="Nouvelle-Zélande paysage 5"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p021.jpg" alt="Nouvelle-Zélande portrait 21"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p022.jpg" alt="Nouvelle-Zélande portrait 22"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p023.jpg" alt="Nouvelle-Zélande portrait 23"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p025.jpg" alt="Nouvelle-Zélande portrait 25"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l008.jpg" alt="Nouvelle-Zélande paysage 8"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p026.jpg" alt="Nouvelle-Zélande portrait 26"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p027.jpg" alt="Nouvelle-Zélande portrait 27"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l009.jpg" alt="Nouvelle-Zélande paysage 9"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p028.jpg" alt="Nouvelle-Zélande portrait 28"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p030.jpg" alt="Nouvelle-Zélande portrait 30"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p031.jpg" alt="Nouvelle-Zélande portrait 31"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p032.jpg" alt="Nouvelle-Zélande portrait 32"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l011.jpg" alt="Nouvelle-Zélande paysage 11"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p033.jpg" alt="Nouvelle-Zélande portrait 33"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p034.jpg" alt="Nouvelle-Zélande portrait 34"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p035.jpg" alt="Nouvelle-Zélande portrait 35"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p037.jpg" alt="Nouvelle-Zélande portrait 37"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l013.jpg" alt="Nouvelle-Zélande paysage 13"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p038.jpg" alt="Nouvelle-Zélande portrait 38"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p039.jpg" alt="Nouvelle-Zélande portrait 39"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l014.jpg" alt="Nouvelle-Zélande paysage 14"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p040.jpg" alt="Nouvelle-Zélande portrait 40"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p042.jpg" alt="Nouvelle-Zélande portrait 42"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p043.jpg" alt="Nouvelle-Zélande portrait 43"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p044.jpg" alt="Nouvelle-Zélande portrait 44"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l015.jpg" alt="Nouvelle-Zélande paysage 15"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p045.jpg" alt="Nouvelle-Zélande portrait 45"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p046.jpg" alt="Nouvelle-Zélande portrait 46"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p047.jpg" alt="Nouvelle-Zélande portrait 47"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p048.jpg" alt="Nouvelle-Zélande portrait 48"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l016.jpg" alt="Nouvelle-Zélande paysage 16"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Nouvelle-Zelande/p049.jpg" alt="Nouvelle-Zélande portrait 49"></div><div class="portrait"><img src="Photos/Nouvelle-Zelande/p050.jpg" alt="Nouvelle-Zélande portrait 50"></div></div>
+        <div class="landscape-container"><img src="Photos/Nouvelle-Zelande/l017.jpg" alt="Nouvelle-Zélande paysage 17"></div>
+      </div>
+    </section>
+
+    <!-- POLYNÉSIE -->
+    <section id="polynesie" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Polynésie · Mai 2026</div>
+        <h2>Polynésie </h2>
+        <p class="description">
+          Voyage de deux semaines en Polynésie française à la découverte des îles de Tahiti, Moorea et Bora Bora.
+        </p>
+        <p class="film-note">Canon T70 · Kodak ColorPlus 200</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Polynésie/l2.JPG" alt="Polynesie paysage 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Polynésie/p1.JPG" alt="Melbourne portrait 1"></div><div class="portrait"><img src="Photos/Polynésie/p2.JPG" alt="Melbourne portrait 2"></div></div>
+        <div class="landscape-container"><img src="Photos/Polynésie/l1.JPG" alt="Polynesie paysage 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Polynésie/p3.JPG" alt="Melbourne portrait 1"></div><div class="portrait"><img src="Photos/Polynésie/p4.JPG" alt="Melbourne portrait 2"></div></div>
+        <div class="landscape-container"><img src="Photos/Polynésie/l3.JPG" alt="Polynesie paysage 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Polynésie/p5.JPG" alt="Melbourne portrait 1"></div><div class="portrait"><img src="Photos/Polynésie/p6.JPG" alt="Melbourne portrait 2"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Polynésie/p7.JPG" alt="Melbourne portrait 1"></div><div class="portrait"><img src="Photos/Polynésie/p8.JPG" alt="Melbourne portrait 2"></div></div>
+
+      </div>
+    </section>
+
+    <!-- AUSTRALIE – MELBOURNE -->
+    <section id="australia-melbourne" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Australie · 2025</div>
+        <h2>Melbourne</h2>
+        <p class="description">
+          Quelques photos des sept mois passés à Melbourne en Australie. 
+        </p>
+        <p class="film-note">Canon T70 · Kodak Ultramax 400</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l001.jpg" alt="Melbourne paysage 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p001.jpg" alt="Melbourne portrait 1"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p002.jpg" alt="Melbourne portrait 2"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l002.jpg" alt="Melbourne paysage 2"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p003.jpg" alt="Melbourne portrait 3"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p004.jpg" alt="Melbourne portrait 4"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l003.jpg" alt="Melbourne paysage 3"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p005.jpg" alt="Melbourne portrait 5"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p006.jpg" alt="Melbourne portrait 6"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l004.jpg" alt="Melbourne paysage 4"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p007.jpg" alt="Melbourne portrait 7"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p008.jpg" alt="Melbourne portrait 8"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l005.jpg" alt="Melbourne paysage 5"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p009.jpg" alt="Melbourne portrait 9"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p010.jpg" alt="Melbourne portrait 10"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l006.jpg" alt="Melbourne paysage 6"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p011.jpg" alt="Melbourne portrait 11"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p012.jpg" alt="Melbourne portrait 12"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l007.jpg" alt="Melbourne paysage 7"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p013.jpg" alt="Melbourne portrait 13"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p014.jpg" alt="Melbourne portrait 14"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l008.jpg" alt="Melbourne paysage 8"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p015.jpg" alt="Melbourne portrait 15"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p016.jpg" alt="Melbourne portrait 16"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l009.jpg" alt="Melbourne paysage 9"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p017.jpg" alt="Melbourne portrait 17"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p018.jpg" alt="Melbourne portrait 18"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l010.jpg" alt="Melbourne paysage 10"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p019.jpg" alt="Melbourne portrait 19"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p020.jpg" alt="Melbourne portrait 20"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l011.jpg" alt="Melbourne paysage 11"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p021.jpg" alt="Melbourne portrait 21"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p022.jpg" alt="Melbourne portrait 22"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l012.jpg" alt="Melbourne paysage 12"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p023.jpg" alt="Melbourne portrait 23"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p024.jpg" alt="Melbourne portrait 24"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l013.jpg" alt="Melbourne paysage 13"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p025.jpg" alt="Melbourne portrait 25"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p026.jpg" alt="Melbourne portrait 26"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l014.jpg" alt="Melbourne paysage 14"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p027.jpg" alt="Melbourne portrait 27"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p028.jpg" alt="Melbourne portrait 28"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l015.jpg" alt="Melbourne paysage 15"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p029.jpg" alt="Melbourne portrait 29"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p030.jpg" alt="Melbourne portrait 30"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l016.jpg" alt="Melbourne paysage 16"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p031.jpg" alt="Melbourne portrait 31"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p032.jpg" alt="Melbourne portrait 32"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l017.jpg" alt="Melbourne paysage 17"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p033.jpg" alt="Melbourne portrait 33"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p034.jpg" alt="Melbourne portrait 34"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l018.jpg" alt="Melbourne paysage 18"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p035.jpg" alt="Melbourne portrait 35"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p037.jpg" alt="Melbourne portrait 36"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l019.jpg" alt="Melbourne paysage 19"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p037.jpg" alt="Melbourne portrait 37"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p038.jpg" alt="Melbourne portrait 38"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l020.jpg" alt="Melbourne paysage 20"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p039.jpg" alt="Melbourne portrait 39"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p040.jpg" alt="Melbourne portrait 40"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l021.jpg" alt="Melbourne paysage 21"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p041.jpg" alt="Melbourne portrait 41"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p042.jpg" alt="Melbourne portrait 42"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l022.jpg" alt="Melbourne paysage 22"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p043.jpg" alt="Melbourne portrait 43"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p044.jpg" alt="Melbourne portrait 44"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l023.jpg" alt="Melbourne paysage 23"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p045.jpg" alt="Melbourne portrait 45"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p046.jpg" alt="Melbourne portrait 46"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/l024.jpg" alt="Melbourne paysage 24"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p047.jpg" alt="Melbourne portrait 47"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p048.jpg" alt="Melbourne portrait 48"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p049.jpg" alt="Melbourne portrait 49"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p050.jpg" alt="Melbourne portrait 50"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p051.jpg" alt="Melbourne portrait 51"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p052.jpg" alt="Melbourne portrait 52"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p053.jpg" alt="Melbourne portrait 53"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p054.jpg" alt="Melbourne portrait 54"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p055.jpg" alt="Melbourne portrait 55"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p056.jpg" alt="Melbourne portrait 56"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p058.jpg" alt="Melbourne portrait 57"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p059.jpg" alt="Melbourne portrait 58"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p060.jpg" alt="Melbourne portrait 59"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p061.jpg" alt="Melbourne portrait 60"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p062.jpg" alt="Melbourne portrait 61"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p063.jpg" alt="Melbourne portrait 62"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p064.jpg" alt="Melbourne portrait 63"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p065.jpg" alt="Melbourne portrait 64"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p066.jpg" alt="Melbourne portrait 65"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p067.jpg" alt="Melbourne portrait 66"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p068.jpg" alt="Melbourne portrait 67"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p069.jpg" alt="Melbourne portrait 68"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p070.jpg" alt="Melbourne portrait 69"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p071.jpg" alt="Melbourne portrait 70"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p072.jpg" alt="Melbourne portrait 71"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p073.jpg" alt="Melbourne portrait 72"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p074.jpg" alt="Melbourne portrait 73"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p075.jpg" alt="Melbourne portrait 74"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p076.jpg" alt="Melbourne portrait 75"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p077.jpg" alt="Melbourne portrait 76"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p078.jpg" alt="Melbourne portrait 77"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p079.jpg" alt="Melbourne portrait 78"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p080.jpg" alt="Melbourne portrait 79"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p081.jpg" alt="Melbourne portrait 80"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p082.jpg" alt="Melbourne portrait 81"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p083.jpg" alt="Melbourne portrait 82"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p084.jpg" alt="Melbourne portrait 83"></div><div class="portrait"><img src="Photos/Australie/Melbourne-city/p085.jpg" alt="Melbourne portrait 84"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Melbourne-city/p086.jpg" alt="Melbourne portrait 85"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/008225330001.jpg" alt="Melbourne paysage"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/Australie/Melbourne-city/008225330002.jpg" alt="Melbourne portrait"></div>
+          <div class="portrait"><img src="Photos/Australie/Melbourne-city/008225330003.jpg" alt="Melbourne portrait"></div>
+        </div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/Australie/Melbourne-city/008225330023.jpg" alt="Melbourne portrait"></div>
+          <div class="portrait"><img src="Photos/Australie/Melbourne-city/008225330033.jpg" alt="Melbourne portrait"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/Australie/Melbourne-city/008225330032.jpg" alt="Melbourne paysage"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/Australie/Melbourne-city/008225330034.jpg" alt="Melbourne portrait"></div>
+          <div class="portrait"><img src="Photos/Australie/Melbourne-city/008225330035.jpg" alt="Melbourne portrait"></div>
+        </div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/Australie/Melbourne-city/008225330036.jpg" alt="Melbourne portrait"></div>
+          <div class="portrait"><img src="Photos/Australie/Melbourne-city/008225330037.jpg" alt="Melbourne portrait"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUSTRALIE – GREAT OCEAN ROAD -->
+    <section id="australia-great-ocean-road" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Australie · Octobre 2025</div>
+        <h2>Great Ocean Road</h2>
+        <p class="description">
+         Quelques photos de la Great Ocean Road, route côtière au bord de l'océan austral en Australie. Passage a Kennett River, Apollo Bay, Blanket Bay Campground et les twelve Apostles. 
+        </p>
+        <p class="film-note">Canon T70 · Kodak Gold 400</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Australie/GreatOceanRoad/l001.jpg" alt="Great Ocean Road paysage 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p001.jpg" alt="Great Ocean Road portrait 1"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p002.jpg" alt="Great Ocean Road portrait 2"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/GreatOceanRoad/l002.jpg" alt="Great Ocean Road paysage 2"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p003.jpg" alt="Great Ocean Road portrait 3"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p004.jpg" alt="Great Ocean Road portrait 4"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/GreatOceanRoad/l003.jpg" alt="Great Ocean Road paysage 3"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p005.jpg" alt="Great Ocean Road portrait 5"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p006.jpg" alt="Great Ocean Road portrait 6"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/GreatOceanRoad/l004.jpg" alt="Great Ocean Road paysage 4"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p007.jpg" alt="Great Ocean Road portrait 7"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p008.jpg" alt="Great Ocean Road portrait 8"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/GreatOceanRoad/l005.jpg" alt="Great Ocean Road paysage 5"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p009.jpg" alt="Great Ocean Road portrait 9"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p010.jpg" alt="Great Ocean Road portrait 10"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/GreatOceanRoad/l006.jpg" alt="Great Ocean Road paysage 6"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p011.jpg" alt="Great Ocean Road portrait 11"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p012.jpg" alt="Great Ocean Road portrait 12"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/GreatOceanRoad/l007.jpg" alt="Great Ocean Road paysage 7"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p013.jpg" alt="Great Ocean Road portrait 13"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p014.jpg" alt="Great Ocean Road portrait 14"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p015.jpg" alt="Great Ocean Road portrait 15"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p016.jpg" alt="Great Ocean Road portrait 16"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p017.jpg" alt="Great Ocean Road portrait 17"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p018.jpg" alt="Great Ocean Road portrait 18"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p019.jpg" alt="Great Ocean Road portrait 19"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p020.jpg" alt="Great Ocean Road portrait 20"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p021.jpg" alt="Great Ocean Road portrait 21"></div><div class="portrait"><img src="Photos/Australie/GreatOceanRoad/p022.jpg" alt="Great Ocean Road portrait 22"></div></div>
+      </div>
+    </section>
+
+    <!-- AUSTRALIE – ROADTRIP -->
+    <section id="australia-roadtrip" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Australie · Décembre 2025</div>
+        <h2>Roadtrip · Melbourne → Sydney</h2>
+        <p class="description">
+          Roadtrip de Melbourne à Sydney pendant 10 jours en passant par les montagnes du Victoria puis Beechworth, Corryong puis Mont Kosciuszko le plus haut sommet d'Australie (2228 m d'altitude). Stop au lac de Jindabyne puis direction les plages du New South Wales: Merimbula, Durras, Batemans Bay, Jervis Bay puis Sydney. 
+        <p class="film-note">Canon T70 · Kodak Ultramax 400 </p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l001.jpg" alt="Roadtrip paysage 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p001.jpg" alt="Roadtrip portrait 1"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p002.jpg" alt="Roadtrip portrait 2"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l002.jpg" alt="Roadtrip paysage 2"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p003.jpg" alt="Roadtrip portrait 3"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p004.jpg" alt="Roadtrip portrait 4"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l003.jpg" alt="Roadtrip paysage 3"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p005.jpg" alt="Roadtrip portrait 5"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p006.jpg" alt="Roadtrip portrait 6"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l004.jpg" alt="Roadtrip paysage 4"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p007.jpg" alt="Roadtrip portrait 7"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p008.jpg" alt="Roadtrip portrait 8"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l005.jpg" alt="Roadtrip paysage 5"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p009.jpg" alt="Roadtrip portrait 9"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p010.jpg" alt="Roadtrip portrait 10"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l006.jpg" alt="Roadtrip paysage 6"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p011.jpg" alt="Roadtrip portrait 11"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p012.jpg" alt="Roadtrip portrait 12"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l007.jpg" alt="Roadtrip paysage 7"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p013.jpg" alt="Roadtrip portrait 13"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p014.jpg" alt="Roadtrip portrait 14"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l008.jpg" alt="Roadtrip paysage 8"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p015.jpg" alt="Roadtrip portrait 15"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p016.jpg" alt="Roadtrip portrait 16"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l009.jpg" alt="Roadtrip paysage 9"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p017.jpg" alt="Roadtrip portrait 17"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p018.jpg" alt="Roadtrip portrait 18"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l010.jpg" alt="Roadtrip paysage 10"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p019.jpg" alt="Roadtrip portrait 19"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p020.jpg" alt="Roadtrip portrait 20"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l011.jpg" alt="Roadtrip paysage 11"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p021.jpg" alt="Roadtrip portrait 21"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p022.jpg" alt="Roadtrip portrait 22"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l012.jpg" alt="Roadtrip paysage 12"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p023.jpg" alt="Roadtrip portrait 23"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p024.jpg" alt="Roadtrip portrait 24"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l013.jpg" alt="Roadtrip paysage 13"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p025.jpg" alt="Roadtrip portrait 25"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p026.jpg" alt="Roadtrip portrait 26"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l014.jpg" alt="Roadtrip paysage 14"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p027.jpg" alt="Roadtrip portrait 27"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p028.jpg" alt="Roadtrip portrait 28"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l015.jpg" alt="Roadtrip paysage 15"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p029.jpg" alt="Roadtrip portrait 29"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p030.jpg" alt="Roadtrip portrait 30"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l016.jpg" alt="Roadtrip paysage 16"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p031.jpg" alt="Roadtrip portrait 31"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p032.jpg" alt="Roadtrip portrait 32"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Roadtrip/l017.jpg" alt="Roadtrip paysage 17"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p033.jpg" alt="Roadtrip portrait 33"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p034.jpg" alt="Roadtrip portrait 34"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p035.jpg" alt="Roadtrip portrait 35"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p036.jpg" alt="Roadtrip portrait 36"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p037.jpg" alt="Roadtrip portrait 37"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p038.jpg" alt="Roadtrip portrait 38"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p039.jpg" alt="Roadtrip portrait 39"></div><div class="portrait"><img src="Photos/Australie/Roadtrip/p040.jpg" alt="Roadtrip portrait 40"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Roadtrip/p041.jpg" alt="Roadtrip portrait 41"></div></div>
+      </div>
+    </section>
+
+    <!-- AUSTRALIE – PHILLIP ISLAND -->
+    <section id="australia-philip-island" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Australie · Novembre 2025</div>
+        <h2>Phillip Island</h2>
+        <p class="description">
+          Passage a Phillip Island, île au sud de Melnourne située à 140 km de la ville. Randonnée au Cape Woolomai puis visite du sanctuaire de Koalas et de la pointe Nobbies.
+        </p>
+        <p class="film-note">Canon T70 · Kodak Ultramax 400</p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Australie/Philip-island/l001.jpg" alt="Phillip Island paysage 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Philip-island/p001.jpg" alt="Phillip Island portrait 1"></div><div class="portrait"><img src="Photos/Australie/Philip-island/p002.jpg" alt="Phillip Island portrait 2"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Philip-island/l002.jpg" alt="Phillip Island paysage 2"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Philip-island/p003.jpg" alt="Phillip Island portrait 3"></div><div class="portrait"><img src="Photos/Australie/Philip-island/p004.jpg" alt="Phillip Island portrait 4"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Philip-island/l003.jpg" alt="Phillip Island paysage 3"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Philip-island/p005.jpg" alt="Phillip Island portrait 5"></div><div class="portrait"><img src="Photos/Australie/Philip-island/p006.jpg" alt="Phillip Island portrait 6"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Philip-island/p007.jpg" alt="Phillip Island portrait 7"></div><div class="portrait"><img src="Photos/Australie/Philip-island/p008.jpg" alt="Phillip Island portrait 8"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Philip-island/p009.jpg" alt="Phillip Island portrait 9"></div><div class="portrait"><img src="Photos/Australie/Philip-island/p010.jpg" alt="Phillip Island portrait 10"></div></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Philip-island/p011.jpg" alt="Phillip Island portrait 11"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Philip-island/008225330004.jpg" alt="Phillip Island paysage"></div>
+        <div class="landscape-container"><img src="Photos/Australie/Philip-island/008225330006.jpg" alt="Phillip Island paysage"></div>
+        <div class="landscape-container"><img src="Photos/Australie/Philip-island/008225330008.jpg" alt="Phillip Island paysage"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Philip-island/008225330009.jpg" alt="Phillip Island portrait"></div></div>
+      </div>
+    </section>
+
+    <!-- AUSTRALIE – FAUNE & FLORE -->
+    <section id="australia-animaux" class="section hidden">
+      <div class="section-header">
+        <div class="location-tag">Australie · 2025</div>
+        <h2>Faune &amp; Flore</h2>
+        <p class="description">
+        </p>
+        <p class="film-note">Canon T70 · Kodak Ultramax 400 </p>
+      </div>
+      <div class="gallery">
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/l001.jpg" alt="Faune paysage 1"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Animaux/p001.jpg" alt="Faune portrait 1"></div><div class="portrait"><img src="Photos/Australie/Animaux/p002.jpg" alt="Faune portrait 2"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/l002.jpg" alt="Faune paysage 2"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Animaux/p003.jpg" alt="Faune portrait 3"></div><div class="portrait"><img src="Photos/Australie/Animaux/p004.jpg" alt="Faune portrait 4"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/l003.jpg" alt="Faune paysage 3"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Animaux/p005.jpg" alt="Faune portrait 5"></div><div class="portrait"><img src="Photos/Australie/Animaux/p006.jpg" alt="Faune portrait 6"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/l004.jpg" alt="Faune paysage 4"></div>
+        <div class="portrait-row"><div class="portrait"><img src="Photos/Australie/Animaux/p007.jpg" alt="Faune portrait 7"></div><div class="portrait"><img src="Photos/Australie/Animaux/p009.jpg" alt="Faune portrait 8"></div></div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/008225330010.jpg" alt="Faune paysage"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/Australie/Animaux/008225330011.jpg" alt="Faune portrait"></div>
+          <div class="portrait"><img src="Photos/Australie/Animaux/008225330012.jpg" alt="Faune portrait"></div>
+        </div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/Australie/Animaux/008225330013.jpg" alt="Faune portrait"></div>
+          <div class="portrait"><img src="Photos/Australie/Animaux/008225330016.jpg" alt="Faune portrait"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/008225330014.jpg" alt="Faune paysage"></div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/008225330015.jpg" alt="Faune paysage"></div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/008225330018.jpg" alt="Faune paysage"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/Australie/Animaux/008225330024.jpg" alt="Faune portrait"></div>
+          <div class="portrait"><img src="Photos/Australie/Animaux/008225330025.jpg" alt="Faune portrait"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/008225330019.jpg" alt="Faune paysage"></div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/008225330020.jpg" alt="Faune paysage"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/Australie/Animaux/008225330028.jpg" alt="Faune portrait"></div>
+          <div class="portrait"><img src="Photos/Australie/Animaux/008225330030.jpg" alt="Faune portrait"></div>
+        </div>
+        <div class="landscape-container"><img src="Photos/Australie/Animaux/008225330021.jpg" alt="Faune paysage"></div>
+        <div class="portrait-row">
+          <div class="portrait"><img src="Photos/Australie/Animaux/008225330031.jpg" alt="Faune portrait"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span class="mono-label">Argentik Travel · Gogo &amp; Lolo</span>
+    <span class="mono-label">Canon T70 · 35mm</span>
+  </footer>
+
+  <!-- ─── VISIONNEUSE ─── -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lb-close mono-label" id="lb-close">Fermer ✕</button>
+    <button class="lb-btn lb-prev" id="lb-prev" aria-label="Photo précédente">←</button>
+    <img id="lb-img" alt="">
+    <button class="lb-btn lb-next" id="lb-next" aria-label="Photo suivante">→</button>
+  </div>
+
+  <script>
+    document.documentElement.classList.add('js');
+
+    document.addEventListener('DOMContentLoaded', function () {
+      // ── Pays, dans l'ordre du menu (préfixe de l'id de la section → nom affiché) ──
+      const COUNTRIES = [
+        ['france', 'France'],
+        ['swiss', 'Suisse'],
+        ['italy', 'Italie'],
+        ['australia', 'Australie'],
+        ['nouvelle-zelande', 'Nouvelle-Zélande'],
+        ['polynesie', 'Polynésie'],
+      ];
+      // Photo(s) en grand sur l'accueil : [image, légende]. Avec plusieurs photos, elles défilent.
+      const HERO = [
+        ['Photos/Nouvelle-Zelande/l007.jpg', 'Nouvelle-Zélande'],
+      ];
+
+      const text = el => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+      // Nettoie « Canon T70 · » quand la pellicule n'est pas encore renseignée
+      document.querySelectorAll('.film-note').forEach(f => { f.textContent = text(f).replace(/\s*·\s*$/, ''); });
+      const countryOf = id => {
+        const c = COUNTRIES.find(([prefix]) => id === prefix || id.startsWith(prefix + '-'));
+        return c ? c[1] : 'Ailleurs';
+      };
+
+      // ── Lire les galeries présentes dans la page ──
+      const trips = [...document.querySelectorAll('main .section')]
+        .filter(s => s.id !== 'home' && s.querySelector('.gallery img'))
+        .map(s => {
+          const imgs = [...s.querySelectorAll('.gallery img')];
+          const cover = s.querySelector('.gallery .landscape-container img') || imgs[0];
+          return {
+            id: s.id,
+            el: s,
+            title: text(s.querySelector('.section-header h2')),
+            tag: text(s.querySelector('.location-tag')),
+            film: text(s.querySelector('.film-note')).replace(/·\s*$/, '').trim(),
+            country: countryOf(s.id),
+            count: imgs.length,
+            cover: cover.getAttribute('src'),
+          };
+        })
+        .sort((a, b) => COUNTRIES.findIndex(c => c[1] === a.country) - COUNTRIES.findIndex(c => c[1] === b.country));
+
+      // ── Accueil : cartes des carnets + chiffres ──
+      const tripsEl = document.getElementById('trips');
+      trips.forEach((t, i) => {
+        const a = document.createElement('a');
+        a.className = 'trip-card reveal';
+        a.href = '#' + t.id;
+        a.innerHTML = `
+          <div class="cover"><img src="${t.cover}" alt="${t.title}" loading="lazy"></div>
+          <div class="info"><h3>${t.title}</h3></div>
+          <div class="meta mono-label">${t.tag}</div>`;
+        tripsEl.appendChild(a);
+      });
+      document.getElementById('stat-trips').textContent = trips.length;
+      document.getElementById('stat-countries').textContent = new Set(trips.map(t => t.country)).size;
+
+      // ── Menu plein écran, groupé par pays ──
+      const menuGrid = document.getElementById('menu-grid');
+      [...new Set(trips.map(t => t.country))].forEach(country => {
+        const g = document.createElement('div');
+        g.className = 'menu-group';
+        g.innerHTML = `<h3>${country}</h3>` + trips.filter(t => t.country === country)
+          .map(t => `<a href="#${t.id}">${t.title}</a>`).join('');
+        menuGrid.appendChild(g);
+      });
+
+      const body = document.body;
+      const toggle = document.getElementById('menu-toggle');
+      const setMenu = open => {
+        body.classList.toggle('menu-open', open);
+        toggle.setAttribute('aria-expanded', open);
+        toggle.querySelector('.menu-label').textContent = open ? 'Fermer' : 'Voyages';
+        updateHeader();
+      };
+      toggle.addEventListener('click', () => setMenu(!body.classList.contains('menu-open')));
+
+      // ── Lien « voyage suivant » en bas de chaque galerie ──
+      trips.forEach((t, i) => {
+        const next = trips[(i + 1) % trips.length];
+        const div = document.createElement('div');
+        div.className = 'next-trip';
+        div.innerHTML = `
+          <a href="#${next.id}">
+            <div><span class="mono-label">Carnet suivant · ${next.tag}</span><div class="big">${next.title} →</div></div>
+            <div class="thumb"><img src="${next.cover}" alt="" loading="lazy"></div>
+          </a>`;
+        t.el.appendChild(div);
+      });
+
+      // ── Navigation par adresse (#nouvelle-zelande…), le bouton retour fonctionne ──
+      const header = document.getElementById('site-header');
+      function updateHeader() {
+        const onHero = location.hash === '' || location.hash === '#home';
+        header.classList.toggle('solid', body.classList.contains('menu-open') || !onHero || window.scrollY > window.innerHeight - 120);
+      }
+      function show() {
+        const id = location.hash.slice(1) || 'home';
+        const target = document.getElementById(id);
+        if (!target || !target.classList.contains('section')) return;
+        document.querySelectorAll('main .section').forEach(s => s.classList.add('hidden'));
+        target.classList.remove('hidden');
+        setMenu(false);
+        window.scrollTo(0, 0);
+        const t = trips.find(t => t.id === id);
+        document.title = t ? `${t.title} · Argentik Travel` : 'Argentik Travel · Carnets de voyage sur pellicule';
+        observeReveals(target);
+      }
+      window.addEventListener('hashchange', show);
+      window.addEventListener('scroll', updateHeader, { passive: true });
+
+      // ── Apparition douce des photos au défilement ──
+      const io = 'IntersectionObserver' in window
+        ? new IntersectionObserver(entries => entries.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+          }), { rootMargin: '0px 0px -8% 0px' })
+        : null;
+      function observeReveals(root) {
+        root.querySelectorAll('.landscape-container, .portrait-row, .trip-card, .next-trip').forEach(el => {
+          el.classList.add('reveal');
+          if (io && !el.classList.contains('in')) io.observe(el); else el.classList.add('in');
+        });
+      }
+
+      document.querySelectorAll('.gallery img').forEach(img => { img.loading = 'lazy'; img.decoding = 'async'; });
+      show();
+
+      // ── Diaporama de l'accueil ──
+      const hero = document.getElementById('hero');
+      const caption = document.getElementById('hero-caption');
+      HERO.slice(1).forEach(([src, label]) => {
+        const d = document.createElement('div');
+        d.className = 'hero-slide';
+        d.innerHTML = `<img src="${src}" alt="${label}">`;
+        hero.insertBefore(d, hero.querySelector('.hero-content'));
+      });
+      const slides = [...hero.querySelectorAll('.hero-slide')];
+      let current = 0;
+      if (slides.length > 1) setInterval(() => {
+        if (document.hidden || document.getElementById('home').classList.contains('hidden')) return;
+        slides[current].classList.remove('active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('active');
+        caption.textContent = HERO[current][1];
+      }, 6000);
+
+      // ── Visionneuse plein écran ──
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lb-img');
+      let lbList = [], lbIndex = 0;
+      function lbShow(i) {
+        lbIndex = (i + lbList.length) % lbList.length;
+        lbImg.src = lbList[lbIndex].getAttribute('src');
+        lbImg.alt = lbList[lbIndex].alt;
+      }
+      function lbOpen(img) {
+        lbList = [...img.closest('.gallery').querySelectorAll('img')];
+        lbShow(lbList.indexOf(img));
+        lb.classList.add('open');
+        lb.setAttribute('aria-hidden', 'false');
+      }
+      function lbClose() { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); }
+      document.querySelectorAll('.gallery').forEach(g => g.addEventListener('click', e => {
+        const box = e.target.closest('.landscape-container, .portrait');
+        if (box) lbOpen(box.querySelector('img'));
+      }));
+      document.getElementById('lb-prev').addEventListener('click', e => { e.stopPropagation(); lbShow(lbIndex - 1); });
+      document.getElementById('lb-next').addEventListener('click', e => { e.stopPropagation(); lbShow(lbIndex + 1); });
+      document.getElementById('lb-close').addEventListener('click', lbClose);
+      lb.addEventListener('click', e => { if (e.target === lb) lbClose(); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { lbClose(); setMenu(false); }
+        if (!lb.classList.contains('open')) return;
+        if (e.key === 'ArrowLeft') lbShow(lbIndex - 1);
+        if (e.key === 'ArrowRight') lbShow(lbIndex + 1);
+      });
+      let touchX = null;
+      lb.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', e => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 50) lbShow(lbIndex + (dx < 0 ? 1 : -1));
+        touchX = null;
+      });
+    });
+  </script>
+</body>
+</html>
